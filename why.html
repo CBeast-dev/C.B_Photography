@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Why... - C.B Photography</title>
+  <link rel="stylesheet" href="images/style.css">
+  <style>
+    .gallery-header { padding: 16px 16px 0; }
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 16px;
+      border: 2px solid var(--blue);
+      color: var(--blue);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      background: transparent;
+    }
+    .back-btn:hover { background: var(--blue); color: var(--bg); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      padding: 16px;
+      background: #040409;
+    }
+    .gallery-item {
+      border: 2px solid;
+      border-color: #030308 #16163a #16163a #030308;
+      background: #0b0b15;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .gallery-item img { width: 100%; display: block; }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: rgba(0,0,0,0.95);
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      box-shadow: 0 0 30px rgba(0,224,255,0.3);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 24px;
+      border: 0;
+      background: none;
+      color: var(--blue);
+      font: 28px 'Share Tech Mono', monospace;
+    }
+    .lightbox-caption {
+      margin-top: 10px;
+      color: var(--muted);
+      font: 12px 'Share Tech Mono', monospace;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="gallery-header">
+    <a href="portfolio.html" class="back-btn" onclick="playPortfolioBackSound(this, event)">&#8592; [ BACK ]</a>
+    <div class="terminal-window" style="margin-bottom:12px;">
+      <div class="terminal-titlebar">
+        <span>C:\PHOTOS\WHY...\ - 6 ITEMS</span>
+        <div class="win95-buttons">
+          <button>_</button><button>&#9633;</button><button>&#x2715;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-titlebar"><span>Why... - Gallery View</span></div>
+    <div class="gallery-grid">
+      <div class="gallery-item" onclick="openLightbox('Why…/why-01.jpg', 'Why... - 1')"><img src="Why…/why-01.jpg" alt="Why... photo 1"></div>
+      <div class="gallery-item" onclick="openLightbox('Why…/why-02.jpg', 'Why... - 2')"><img src="Why…/why-02.jpg" alt="Why... photo 2"></div>
+      <div class="gallery-item" onclick="openLightbox('Why…/why-03.jpg', 'Why... - 3')"><img src="Why…/why-03.jpg" alt="Why... photo 3"></div>
+      <div class="gallery-item" onclick="openLightbox('Why…/why-04.jpg', 'Why... - 4')"><img src="Why…/why-04.jpg" alt="Why... photo 4"></div>
+      <div class="gallery-item" onclick="openLightbox('Why…/why-05.jpg', 'Why... - 5')"><img src="Why…/why-05.jpg" alt="Why... photo 5"></div>
+      <div class="gallery-item" onclick="openLightbox('Why…/why-06.jpg', 'Why... - 6')"><img src="Why…/why-06.jpg" alt="Why... photo 6"></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lightbox-close" onclick="closeLightbox()">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </div>
+
+  <footer class="taskbar">
+    <div class="taskbar-start"><button class="start-btn">&#x229E; START</button></div>
+    <div class="taskbar-items"><span class="taskbar-item active">&#128247; WHY...</span></div>
+    <div class="taskbar-tray">
+      <span>&#128266;</span>
+      <span class="tray-time" id="clock">00:00</span>
+    </div>
+  </footer>
+
+  <script>
+    var portfolioUiSound = new Audio('Sounds/ui-sound-16.mp3');
+    portfolioUiSound.volume = 1;
+    portfolioUiSound.playbackRate = 1.5;
+
+    function removeStaleGlitchOverlays() {
+      document.querySelectorAll('.glitch-overlay').forEach(function(el) {
+        el.remove();
+      });
+    }
+
+    function playPortfolioBackSound(link, event) {
+      event.preventDefault();
+      var target = link.href;
+      sessionStorage.removeItem('cbPortfolioBackTransition');
+      portfolioUiSound.pause();
+      portfolioUiSound.currentTime = 0;
+      portfolioUiSound.play().catch(function() {});
+      var overlay = document.createElement('div');
+      overlay.className = 'glitch-overlay';
+      overlay.innerHTML = '<div class="glitch-lines"></div>';
+      document.body.appendChild(overlay);
+      overlay.style.display = 'block';
+      setTimeout(function() {
+        window.location.href = target;
+      }, 220);
+      setTimeout(removeStaleGlitchOverlays, 360);
+    }
+
+    function updateClock() {
+      var now = new Date();
+      document.getElementById('clock').textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    var lightboxStatePushed = false;
+    if (!history.state) {
+      history.replaceState({ initialPage: true }, '', window.location.href);
+    }
+    function openLightbox(src, caption) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      document.getElementById('lightbox').classList.add('active');
+      if (!lightboxStatePushed) {
+        history.pushState({ lightboxOpen: true }, '', window.location.href);
+        lightboxStatePushed = true;
+      }
+    }
+    function closeLightbox(event) {
+      var lightbox = document.getElementById('lightbox');
+      if (event && event.type === 'popstate') {
+        lightbox.classList.remove('active');
+        lightboxStatePushed = false;
+        return;
+      }
+      if (!event || event.target !== document.getElementById('lightbox-img')) {
+        lightbox.classList.remove('active');
+        if (lightboxStatePushed) {
+          lightboxStatePushed = false;
+          history.back();
+        }
+      }
+    }
+    window.addEventListener('popstate', function() {
+      if (document.getElementById('lightbox').classList.contains('active')) {
+        closeLightbox({ type: 'popstate' });
+      }
+    });
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
