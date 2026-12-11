@@ -940,6 +940,7 @@ main > section { padding: 36px 16px; }
   .lightbox {
     opacity: 0;
     transition: opacity 0.22s ease;
+    touch-action: pan-y;
   }
 
   .lightbox.active {
