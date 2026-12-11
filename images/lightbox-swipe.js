@@ -32,6 +32,7 @@
   }
 
   if (photos.length > 1) {
+    lightbox.classList.add('has-lightbox-nav');
     var previousButton = document.createElement('button');
     previousButton.type = 'button';
     previousButton.className = 'lightbox-nav lightbox-prev';
