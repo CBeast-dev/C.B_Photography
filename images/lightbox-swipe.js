@@ -17,7 +17,6 @@
   });
   var currentPhotoIndex = -1;
   var touchStart = null;
-  var ignoreClickUntil = 0;
 
   window.openLightbox = function(src, caption) {
     currentPhotoIndex = photos.findIndex(function(photo) {
@@ -30,6 +29,34 @@
     currentPhotoIndex = (index + photos.length) % photos.length;
     lightboxImage.src = photos[currentPhotoIndex].src;
     document.getElementById('lightbox-caption').textContent = photos[currentPhotoIndex].caption;
+  }
+
+  if (photos.length > 1) {
+    var previousButton = document.createElement('button');
+    previousButton.type = 'button';
+    previousButton.className = 'lightbox-nav lightbox-prev';
+    previousButton.setAttribute('aria-label', 'Previous photo');
+    previousButton.textContent = '\u276E';
+
+    var nextButton = document.createElement('button');
+    nextButton.type = 'button';
+    nextButton.className = 'lightbox-nav lightbox-next';
+    nextButton.setAttribute('aria-label', 'Next photo');
+    nextButton.textContent = '\u276F';
+
+    previousButton.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      showPhoto(currentPhotoIndex - 1);
+    });
+    nextButton.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      showPhoto(currentPhotoIndex + 1);
+    });
+
+    lightbox.appendChild(previousButton);
+    lightbox.appendChild(nextButton);
   }
 
   lightbox.addEventListener('touchstart', function(event) {
@@ -54,18 +81,10 @@
     if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
 
     event.preventDefault();
-    ignoreClickUntil = Date.now() + 400;
     showPhoto(currentPhotoIndex + (deltaX < 0 ? 1 : -1));
   }, { passive: false });
 
   lightbox.addEventListener('touchcancel', function() {
     touchStart = null;
   }, { passive: true });
-
-  lightbox.addEventListener('click', function(event) {
-    if (Date.now() < ignoreClickUntil) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-  }, true);
 })();
